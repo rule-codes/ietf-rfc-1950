@@ -1,0 +1,53 @@
+internal import Binary
+public import Byte
+public import RFC_1951
+
+extension IETF.RFC.`1950` {
+
+    public static func compress<Input, Output>(
+        _ input: Input,
+        into output: inout Output,
+        level: IETF.RFC.`1951`.Level = .balanced
+    )
+    where
+        Input: Swift::Collection,
+        Input.Element == Byte,
+        Output: RangeReplaceableCollection,
+        Output.Element == Byte
+    {
+        let inputArray = Array(input)
+
+        let cmf: UInt8 = 0x78
+
+        let flevel: UInt8
+        switch level {
+        case .none: flevel = 0
+        case .fast: flevel = 1
+        case .balanced: flevel = 2
+        case .best: flevel = 3
+        }
+
+        let flgWithoutCheck = flevel << 6
+        let fcheck =
+            (31 - Int((UInt16(cmf) << 8 | UInt16(flgWithoutCheck)) % 31))
+            % 31
+        let flg = flgWithoutCheck | UInt8(fcheck)
+
+        output.append(Byte(cmf))
+        output.append(Byte(flg))
+
+        IETF.RFC.`1951`.compress(inputArray, into: &output, level: level)
+
+        let checksum = Adler32.checksum(inputArray)
+        checksum.bytes(into: &output, endianness: .big)
+    }
+
+    public static func compress<Bytes>(
+        _ input: Bytes,
+        level: IETF.RFC.`1951`.Level = .balanced
+    ) -> [Byte] where Bytes: Swift::Collection, Bytes.Element == Byte {
+        var output: [Byte] = []
+        compress(input, into: &output, level: level)
+        return output
+    }
+}
