@@ -1,7 +1,7 @@
 import Byte
 import Testing
 
-@testable import RFC_1950
+@testable import IETF_RFC_1950
 
 enum `zlib Interop Tests` {}
 

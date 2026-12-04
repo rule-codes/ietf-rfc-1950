@@ -1,7 +1,7 @@
 import Byte
 import Testing
 
-@testable import RFC_1950
+@testable import IETF_RFC_1950
 
 enum `IETF.RFC.1950 Tests` {}
 
@@ -34,10 +34,7 @@ extension `IETF.RFC.1950 Tests` {
 
         @Test
         func `Binary data with all byte values`() throws {
-            var input: [Byte] = []
-            for byte: UInt8 in 0...255 {
-                input.append(Byte(byte))
-            }
+            let input = (UInt8.min...UInt8.max).map { Byte($0) }
 
             let compressed = IETF.RFC.`1950`.compress(input)
             let decompressed = try IETF.RFC.`1950`.decompress(compressed)
@@ -152,7 +149,7 @@ extension `IETF.RFC.1950 Tests` {
             let input = [Byte](utf8: "Test")
             var compressed = IETF.RFC.`1950`.compress(input)
 
-            let last = compressed.count - 1
+            let last = compressed.index(before: compressed.endIndex)
             compressed[last] = Byte(compressed[last].underlying ^ 0xFF)
 
             #expect {

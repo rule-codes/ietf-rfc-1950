@@ -1,7 +1,7 @@
 import Byte
 import Testing
 
-@testable import RFC_1950
+@testable import IETF_RFC_1950
 
 extension `IETF.RFC.1950 Tests` {
     @Suite struct Decompress {
@@ -26,7 +26,7 @@ extension `IETF.RFC.1950 Tests`.Decompress.`Edge Case` {
         let payload = [Byte](repeating: Byte(0x41), count: 64)
         var compressed = IETF.RFC.`1950`.compress(payload)
 
-        let last = compressed.count - 1
+        let last = compressed.index(before: compressed.endIndex)
         compressed[last] = Byte(compressed[last].underlying &+ 1)
 
         var output: [Byte] = []
