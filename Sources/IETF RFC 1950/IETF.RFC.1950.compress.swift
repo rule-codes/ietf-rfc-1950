@@ -1,6 +1,6 @@
 internal import Binary
 public import Byte
-public import RFC_1951
+public import IETF_RFC_1951
 
 extension IETF.RFC.`1950` {
 
