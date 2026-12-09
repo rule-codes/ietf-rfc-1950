@@ -1,6 +1,6 @@
 # ietf-rfc-1950
 
-Use this package when you need to read or write zlib streams: DEFLATE data with a two-byte header and an Adler-32 trailer. Start from `IETF.RFC.`1950`.compress(_:level:)` and `IETF.RFC.`1950`.decompress(_:)`. If you already have raw DEFLATE data and only need the framing, use `IETF.RFC.`1950`.wrap(deflated:level:originalData:into:)` and `IETF.RFC.`1950`.unwrap(_:)`. For raw DEFLATE with no framing, use swift-rfc-1951. For a checksum alone, use `IETF.RFC.`1950`.Adler32`.
+Use this package when you need to read or write zlib streams: DEFLATE data with a two-byte header and an Adler-32 trailer. Start from `IETF.RFC.`1950`.compress(_:level:)` and `IETF.RFC.`1950`.decompress(_:)`. If you already have raw DEFLATE data and only need the framing, use `IETF.RFC.`1950`.wrap(deflated:level:originalData:into:)` and `IETF.RFC.`1950`.unwrap(_:)`. For raw DEFLATE with no framing, use ietf-rfc-1951. For a checksum alone, use `IETF.RFC.`1950`.Adler32`.
 
 ## Laws
 
@@ -11,4 +11,4 @@ Use this package when you need to read or write zlib streams: DEFLATE data with 
 - `IETF.RFC.`1950`.unwrap(_:)` checks the header the same way but does not check the Adler-32 trailer. It returns the bytes between the header and the trailer.
 - `IETF.RFC.`1950`.wrap(deflated:level:originalData:into:)` takes the checksum from `originalData` and does not check that `deflated` is its compressed form.
 - `IETF.RFC.`1950`.Adler32` starts at 1, so the checksum of no bytes is 1. Feeding bytes in several `IETF.RFC.`1950`.Adler32.update(_:)` calls gives the same value as one call over all of them.
-- Decompression costs what swift-rfc-1951's decompression costs plus one Adler-32 pass. Adler-32 over contiguous bytes (an array, a slice, a buffer) runs in one tight loop; other collections go byte by byte through their iterator.
+- Decompression costs what ietf-rfc-1951's decompression costs plus one Adler-32 pass. Adler-32 over contiguous bytes (an array, a slice, a buffer) runs in one tight loop; other collections go byte by byte through their iterator.
