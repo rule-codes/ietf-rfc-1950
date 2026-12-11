@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`1950` {
 
-    public struct Adler32: Sendable, Hashable {
+    @frozen public struct Adler32: Sendable, Hashable {
 
         @usableFromInline
         var s1: UInt32
