@@ -46,7 +46,11 @@
         @Test
         func `decompress(_:) of a zlib stream`() {
             Self.record("IETF.RFC.`1950`.decompress(_:)", expected: 2) {
-                Benchmark.consume(try? IETF.RFC.`1950`.decompress(Self.zlib))
+                do throws(IETF.RFC.`1950`.Error) {
+                    Benchmark.consume(try IETF.RFC.`1950`.decompress(Self.zlib))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
@@ -55,7 +59,11 @@
             Self.record("IETF.RFC.`1950`.decompress(_:into:)", expected: 2) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
-                try? IETF.RFC.`1950`.decompress(Self.zlib, into: &output)
+                do throws(IETF.RFC.`1950`.Error) {
+                    try IETF.RFC.`1950`.decompress(Self.zlib, into: &output)
+                } catch {
+                    Benchmark.consume(error)
+                }
                 Benchmark.consume(output)
             }
         }
@@ -63,7 +71,11 @@
         @Test
         func `unwrap(_:) of a zlib stream`() {
             Self.record("IETF.RFC.`1950`.unwrap(_:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`1950`.unwrap(Self.zlib))
+                do throws(IETF.RFC.`1950`.Error) {
+                    Benchmark.consume(try IETF.RFC.`1950`.unwrap(Self.zlib))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
