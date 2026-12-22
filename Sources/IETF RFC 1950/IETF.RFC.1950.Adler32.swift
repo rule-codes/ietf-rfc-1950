@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`1950` {
 
-    @frozen public struct Adler32: Sendable, Hashable {
+    @frozen public struct Adler32: Hashable {
 
         @usableFromInline
         var s1: UInt32
@@ -13,11 +13,6 @@ extension IETF.RFC.`1950` {
         public init() {
             self.s1 = 1
             self.s2 = 0
-        }
-
-        public init(seed: UInt32) {
-            self.s1 = seed & 0xFFFF
-            self.s2 = (seed >> 16) & 0xFFFF
         }
     }
 }
