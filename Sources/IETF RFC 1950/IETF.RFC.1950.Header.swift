@@ -8,6 +8,7 @@ extension IETF.RFC.`1950` {
 
         let window: IETF.RFC.`1951`.Window
         let level: IETF.RFC.`1951`.Level
+        let dictionary: UInt32?
     }
 }
 
@@ -15,29 +16,35 @@ extension IETF.RFC.`1950`.Header {
 
     func write<Output: RangeReplaceableCollection>(into output: inout Output) where Output.Element == Byte {
         let method = (window.bits - 8) << 4 | 8
-        let flags: UInt8 =
+        let effort: UInt8 =
             switch level {
-            case .none: 0 << 6
-            case .fast: 1 << 6
-            case .balanced: 2 << 6
-            case .best: 3 << 6
+            case .none: 0
+            case .fast: 1
+            case .balanced: 2
+            case .best: 3
             }
+        let flags = effort << 6 | (dictionary == nil ? 0 : Self.dictionaryFlag)
         let value = UInt16(method) << 8 | UInt16(flags)
         output.append(Byte(method))
         output.append(Byte(flags | UInt8((31 - value % 31) % 31)))
+        dictionary?.bytes(into: &output, endianness: .big)
     }
 
-    static func window(
-        of input: [Byte]
-    ) throws(IETF.RFC.`1950`.Error) -> IETF.RFC.`1951`.Window {
+    static let dictionaryFlag: UInt8 = 0x20
+
+    static func check(_ input: [Byte]) throws(IETF.RFC.`1950`.Error) {
         guard !input.isEmpty else {
             throw .empty
         }
         guard input.count >= 6 else {
             throw .tooShort
         }
-        let method = input[0].underlying
-        let flags = input[1].underlying
+    }
+
+    static func read(
+        _ method: UInt8,
+        _ flags: UInt8
+    ) throws(IETF.RFC.`1950`.Error) -> (window: IETF.RFC.`1951`.Window, hasDictionary: Bool) {
         guard method & 0x0F == 8 else {
             throw .invalidCompressionMethod(Byte(method & 0x0F))
         }
@@ -50,9 +57,6 @@ extension IETF.RFC.`1950`.Header {
         guard (UInt16(method) << 8 | UInt16(flags)) % 31 == 0 else {
             throw .invalidHeaderChecksum
         }
-        guard flags & 0x20 == 0 else {
-            throw .presetDictionaryRequired
-        }
-        return window
+        return (window, flags & dictionaryFlag != 0)
     }
 }

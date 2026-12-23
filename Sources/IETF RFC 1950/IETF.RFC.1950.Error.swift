@@ -16,6 +16,8 @@ extension IETF.RFC.`1950` {
 
         case presetDictionaryRequired
 
+        case dictionaryMismatch(expected: UInt32, actual: UInt32)
+
         case checksumMismatch(expected: UInt32, actual: UInt32)
 
         case windowTooLarge(_ window: IETF.RFC.`1951`.Window)
@@ -45,7 +47,11 @@ extension IETF.RFC.`1950`.Error: CustomStringConvertible {
             return "Invalid ZLIB header checksum (FCHECK)"
 
         case .presetDictionaryRequired:
-            return "ZLIB stream requires preset dictionary (not supported)"
+            return "ZLIB stream requires a preset dictionary, and none was given"
+
+        case .dictionaryMismatch(let expected, let actual):
+            return
+                "Preset dictionary mismatch: expected Adler-32 0x\(String(expected, radix: 16)), got 0x\(String(actual, radix: 16))"
 
         case .checksumMismatch(let expected, let actual):
             return

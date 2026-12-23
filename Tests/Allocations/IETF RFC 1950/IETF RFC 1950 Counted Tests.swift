@@ -28,7 +28,7 @@
 
         @Test
         func `compress(_:into:level:) into a reserved array`() {
-            Self.record("IETF.RFC.`1950`.compress(_:into:level:window:)", expected: 131) {
+            Self.record("IETF.RFC.`1950`.compress(_:into:level:window:)", expected: 132) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
                 IETF.RFC.`1950`.compress(Self.text, into: &output, level: .balanced)
@@ -38,14 +38,14 @@
 
         @Test
         func `compress(_:level:) of an array`() {
-            Self.record("IETF.RFC.`1950`.compress(_:level:window:)", expected: 132) {
+            Self.record("IETF.RFC.`1950`.compress(_:level:window:)", expected: 133) {
                 Benchmark.consume(IETF.RFC.`1950`.compress(Self.text, level: .balanced))
             }
         }
 
         @Test
         func `decompress(_:) of a zlib stream`() {
-            Self.record("IETF.RFC.`1950`.decompress(_:window:)", expected: 3) {
+            Self.record("IETF.RFC.`1950`.decompress(_:window:)", expected: 4) {
                 do throws(IETF.RFC.`1950`.Error) {
                     Benchmark.consume(try IETF.RFC.`1950`.decompress(Self.zlib))
                 } catch {
@@ -56,7 +56,7 @@
 
         @Test
         func `decompress(_:into:) into a reserved array`() {
-            Self.record("IETF.RFC.`1950`.decompress(_:into:window:)", expected: 3) {
+            Self.record("IETF.RFC.`1950`.decompress(_:into:window:)", expected: 4) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
                 do throws(IETF.RFC.`1950`.Error) {
@@ -86,6 +86,50 @@
                 output.reserveCapacity(256)
                 IETF.RFC.`1950`.wrap(deflated: Self.deflated, level: .balanced, originalData: Self.text, into: &output)
                 Benchmark.consume(output)
+            }
+        }
+
+        @Test
+        func `compress in pieces`() {
+            Self.record("IETF.RFC.`1950`.Compressor.update(_:into:)", expected: 2) {
+                var compressor = IETF.RFC.`1950`.Compressor()
+                var output: [Byte] = []
+                compressor.update(Self.text, into: &output)
+                Benchmark.consume(output)
+            }
+            Self.record("IETF.RFC.`1950`.Compressor.flush(into:)", expected: 135) {
+                var compressor = IETF.RFC.`1950`.Compressor()
+                var output: [Byte] = []
+                compressor.update(Self.text, into: &output)
+                compressor.flush(into: &output)
+                Benchmark.consume(output)
+            }
+            Self.record("IETF.RFC.`1950`.Compressor.finish(into:)", expected: 133) {
+                var compressor = IETF.RFC.`1950`.Compressor()
+                var output: [Byte] = []
+                compressor.update(Self.text, into: &output)
+                compressor.finish(into: &output)
+                Benchmark.consume(output)
+            }
+            Self.record("IETF.RFC.`1950`.Compressor.init(level:window:dictionary:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`1950`.Compressor(dictionary: Self.text.dropFirst()))
+            }
+        }
+
+        @Test
+        func `decompress in pieces`() {
+            Self.record("IETF.RFC.`1950`.Decompressor.update(_:into:)", expected: 6) {
+                var decompressor = IETF.RFC.`1950`.Decompressor()
+                var output: [Byte] = []
+                do throws(IETF.RFC.`1950`.Error) {
+                    for byte in Self.zlib { try decompressor.update(CollectionOfOne(byte), into: &output) }
+                } catch {
+                    Benchmark.consume(error)
+                }
+                Benchmark.consume(output)
+            }
+            Self.record("IETF.RFC.`1950`.Decompressor.init(window:dictionary:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`1950`.Decompressor(dictionary: Self.text.dropFirst()))
             }
         }
     }

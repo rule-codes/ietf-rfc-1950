@@ -1,4 +1,3 @@
-internal import Binary
 public import Byte
 public import IETF_RFC_1951
 
@@ -16,14 +15,9 @@ extension IETF.RFC.`1950` {
         Output: RangeReplaceableCollection,
         Output.Element == Byte
     {
-        let inputArray = Array(input)
-
-        Header(window: window, level: level).write(into: &output)
-
-        IETF.RFC.`1951`.compress(inputArray, into: &output, level: level, window: window)
-
-        let checksum = Adler32.checksum(inputArray)
-        checksum.bytes(into: &output, endianness: .big)
+        var compressor = Compressor(level: level, window: window)
+        compressor.update(input, into: &output)
+        compressor.finish(into: &output)
     }
 
     public static func compress<Bytes>(

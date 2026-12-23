@@ -19,7 +19,7 @@ extension IETF.RFC.`1950` {
         Output: RangeReplaceableCollection,
         Output.Element == Byte
     {
-        Header(window: window, level: level).write(into: &output)
+        Header(window: window, level: level, dictionary: nil).write(into: &output)
 
         output.append(contentsOf: deflated)
 
