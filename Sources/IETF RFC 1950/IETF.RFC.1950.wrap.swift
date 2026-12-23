@@ -7,6 +7,7 @@ extension IETF.RFC.`1950` {
     public static func wrap<Deflated, Original, Output>(
         deflated: Deflated,
         level: IETF.RFC.`1951`.Level,
+        window: IETF.RFC.`1951`.Window = .largest,
         originalData: Original,
         into output: inout Output
     )
@@ -18,25 +19,7 @@ extension IETF.RFC.`1950` {
         Output: RangeReplaceableCollection,
         Output.Element == Byte
     {
-
-        let cmf: UInt8 = 0x78
-
-        let flevel: UInt8
-        switch level {
-        case .none: flevel = 0
-        case .fast: flevel = 1
-        case .balanced: flevel = 2
-        case .best: flevel = 3
-        }
-
-        let flgWithoutCheck = flevel << 6
-        let fcheck =
-            (31 - Int((UInt16(cmf) << 8 | UInt16(flgWithoutCheck)) % 31))
-            % 31
-        let flg = flgWithoutCheck | UInt8(fcheck)
-
-        output.append(Byte(cmf))
-        output.append(Byte(flg))
+        Header(window: window, level: level).write(into: &output)
 
         output.append(contentsOf: deflated)
 

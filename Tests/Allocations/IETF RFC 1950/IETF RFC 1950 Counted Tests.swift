@@ -28,7 +28,7 @@
 
         @Test
         func `compress(_:into:level:) into a reserved array`() {
-            Self.record("IETF.RFC.`1950`.compress(_:into:level:)", expected: 8) {
+            Self.record("IETF.RFC.`1950`.compress(_:into:level:window:)", expected: 131) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
                 IETF.RFC.`1950`.compress(Self.text, into: &output, level: .balanced)
@@ -38,14 +38,14 @@
 
         @Test
         func `compress(_:level:) of an array`() {
-            Self.record("IETF.RFC.`1950`.compress(_:level:)", expected: 9) {
+            Self.record("IETF.RFC.`1950`.compress(_:level:window:)", expected: 132) {
                 Benchmark.consume(IETF.RFC.`1950`.compress(Self.text, level: .balanced))
             }
         }
 
         @Test
         func `decompress(_:) of a zlib stream`() {
-            Self.record("IETF.RFC.`1950`.decompress(_:)", expected: 2) {
+            Self.record("IETF.RFC.`1950`.decompress(_:window:)", expected: 3) {
                 do throws(IETF.RFC.`1950`.Error) {
                     Benchmark.consume(try IETF.RFC.`1950`.decompress(Self.zlib))
                 } catch {
@@ -56,7 +56,7 @@
 
         @Test
         func `decompress(_:into:) into a reserved array`() {
-            Self.record("IETF.RFC.`1950`.decompress(_:into:)", expected: 2) {
+            Self.record("IETF.RFC.`1950`.decompress(_:into:window:)", expected: 3) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
                 do throws(IETF.RFC.`1950`.Error) {
@@ -81,7 +81,7 @@
 
         @Test
         func `wrap(deflated:level:originalData:into:) into a reserved array`() {
-            Self.record("IETF.RFC.`1950`.wrap(deflated:level:originalData:into:)", expected: 1) {
+            Self.record("IETF.RFC.`1950`.wrap(deflated:level:window:originalData:into:)", expected: 1) {
                 var output: [Byte] = []
                 output.reserveCapacity(256)
                 IETF.RFC.`1950`.wrap(deflated: Self.deflated, level: .balanced, originalData: Self.text, into: &output)

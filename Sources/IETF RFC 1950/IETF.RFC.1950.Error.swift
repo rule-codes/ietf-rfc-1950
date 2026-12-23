@@ -18,6 +18,10 @@ extension IETF.RFC.`1950` {
 
         case checksumMismatch(expected: UInt32, actual: UInt32)
 
+        case windowTooLarge(_ window: IETF.RFC.`1951`.Window)
+
+        case trailingBytes
+
         case deflateError(IETF.RFC.`1951`.Error)
     }
 }
@@ -46,6 +50,12 @@ extension IETF.RFC.`1950`.Error: CustomStringConvertible {
         case .checksumMismatch(let expected, let actual):
             return
                 "Adler-32 checksum mismatch: expected 0x\(String(expected, radix: 16)), got 0x\(String(actual, radix: 16))"
+
+        case .windowTooLarge(let window):
+            return "Window size of 2 to the power \(window.bits) bytes is larger than accepted"
+
+        case .trailingBytes:
+            return "Input data goes on after the Adler-32 checksum"
 
         case .deflateError(let error):
             return "DEFLATE error: \(error)"
