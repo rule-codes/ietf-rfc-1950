@@ -29,4 +29,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `IETF.RFC.1950` (enum)
 - `IETF.RFC.1950.Adler32` (struct)
+- `IETF.RFC.1950.Compressor` (struct)
+- `IETF.RFC.1950.Decompressor` (struct)
 - `IETF.RFC.1950.Error` (enum)
