@@ -57,7 +57,7 @@ extension IETF.RFC.`1950`.Decompressor {
         Output: RangeReplaceableCollection,
         Output.Element == Byte
     {
-        var rest = input[...]
+        var rest = input[input.startIndex...]
         do throws(IETF.RFC.`1950`.Error) {
             while try advance(&rest, into: &output) {}
         } catch {
