@@ -89,3 +89,26 @@ import Testing
         }
     }
 }
+
+extension `IETF.RFC.1950.Decompressor Tests` {
+    @Test(arguments: [1, 5, 100] as [Cardinal])
+    func `a stream cut at every byte gives the same bytes under a bound`(maximum: Cardinal) throws {
+        let stream = IETF.RFC.`1950`.compress(Self.text)
+        for split in 0...stream.count {
+            var decompressor = IETF.RFC.`1950`.Decompressor()
+            var output: [Byte] = []
+            for var piece in [stream[..<split], stream[split...]] {
+                repeat {
+                    var handed: [Byte] = []
+                    piece = piece[try decompressor.update(piece, into: &handed, maximum: maximum)...]
+                    #expect(handed.count <= Int(clamping: maximum))
+                    output += handed
+                } while decompressor.status == .outputWaiting
+                #expect(piece.isEmpty)
+            }
+            #expect(decompressor.status == .finished)
+            try decompressor.finish()
+            #expect(output == Self.text)
+        }
+    }
+}

@@ -1,5 +1,6 @@
 internal import Binary
 public import Byte
+public import Cardinal
 public import IETF_RFC_1951
 
 extension IETF.RFC.`1950` {
@@ -43,7 +44,15 @@ extension IETF.RFC.`1950`.Decompressor {
     }
 
     public var isFinished: Bool {
-        if case .ended = step { true } else { false }
+        status == .finished
+    }
+
+    public var status: IETF.RFC.`1951`.Decompressor.Status {
+        switch step {
+        case .ended: .finished
+        case .data(let inflate): inflate.status == .outputWaiting ? .outputWaiting : .needsInput
+        case .header, .dictionary, .checksum, .failed: .needsInput
+        }
     }
 
     @discardableResult
@@ -57,9 +66,24 @@ extension IETF.RFC.`1950`.Decompressor {
         Output: RangeReplaceableCollection,
         Output.Element == Byte
     {
+        try update(input, into: &output, maximum: .max)
+    }
+
+    @discardableResult
+    public mutating func update<Input, Output>(
+        _ input: Input,
+        into output: inout Output,
+        maximum: Cardinal
+    ) throws(IETF.RFC.`1950`.Error) -> Input.Index
+    where
+        Input: Swift::Collection,
+        Input.Element == Byte,
+        Output: RangeReplaceableCollection,
+        Output.Element == Byte
+    {
         var rest = input[input.startIndex...]
         do throws(IETF.RFC.`1950`.Error) {
-            while try advance(&rest, into: &output) {}
+            while try advance(&rest, into: &output, maximum: maximum) {}
         } catch {
             step = .failed(error)
             throw error
@@ -78,7 +102,8 @@ extension IETF.RFC.`1950`.Decompressor {
 
     private mutating func advance<Input, Output>(
         _ rest: inout Input,
-        into output: inout Output
+        into output: inout Output,
+        maximum: Cardinal
     ) throws(IETF.RFC.`1950`.Error) -> Bool
     where
         Input: Swift::Collection,
@@ -103,7 +128,7 @@ extension IETF.RFC.`1950`.Decompressor {
 
         case .data(var inflate):
             step = .checksum
-            try read(&inflate, from: &rest, into: &output)
+            try read(&inflate, from: &rest, into: &output, maximum: maximum)
             guard inflate.isFinished else {
                 step = .data(inflate)
                 return false
@@ -128,7 +153,8 @@ extension IETF.RFC.`1950`.Decompressor {
     private mutating func read<Input, Output>(
         _ inflate: inout IETF.RFC.`1951`.Decompressor,
         from rest: inout Input,
-        into output: inout Output
+        into output: inout Output,
+        maximum: Cardinal
     ) throws(IETF.RFC.`1950`.Error)
     where
         Input: Swift::Collection,
@@ -139,7 +165,7 @@ extension IETF.RFC.`1950`.Decompressor {
     {
         let known = output.count
         do throws(IETF.RFC.`1951`.Error) {
-            rest = rest[try inflate.update(rest, into: &output)...]
+            rest = rest[try inflate.update(rest, into: &output, maximum: maximum)...]
         } catch {
             throw .deflateError(error)
         }
